@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Peta Pemetaan PLN</title>
+
+<link rel="stylesheet" href="css/leaflet.css">
+
+<style>
+body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#f5f3ff;
+}
+
+/* BORDER LUAR */
+.wrapper{
+    margin:20px;
+    border:6px solid #7c3aed;
+    border-radius:20px;
+    padding:15px;
+}
+
+/* GRID SESUAI GAMBAR */
+.container{
+    display:grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap:15px;
+
+    grid-template-areas:
+        "kiri tengah kanan"
+        "peta peta kanan";
+}
+
+/* CARD */
+.card{
+    background:white;
+    border-radius:15px;
+    padding:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* KIRI */
+.profile{
+    grid-area:kiri;
+    text-align:center;
+    height:50px;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+/* TENGAH */
+.tengah{
+    grid-area:tengah;
+}
+
+.main-title{
+    text-align:center;
+    background:#ede9fe;
+    padding:15px;
+    border-radius:15px;
+}
+
+.main-title h2{
+    margin:0;
+    color:#4c1d95;
+}
+
+.main-title p{
+    margin:5px 0 0;
+    font-size:13px;
+}
+
+/* KANAN */
+.sidebar{
+    grid-area:kanan;
+}
+
+.sidebar h3{
+    color:#7c3aed;
+}
+
+/* PETA */
+#map{
+    grid-area:peta;
+    height:500px;
+    border-radius:15px;
+}
+
+/* FOOTER */
+.footer{
+    text-align:center;
+    margin-top:15px;
+    padding:10px;
+    background:#ede9fe;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<div class="container">
+
+    <!-- KIRI -->
+    <div class="card profile">
+        <h3>Clarisa Punuindoong
+            241011060030
+        </h3>
+    </div>
+
+    <!-- TENGAH -->
+    <div class="tengah">
+        <div class="main-title">
+            <h2>PETA PEMETAAN KANTOR PLN</h2>
+        </div>
+    </div>
+
+    <!-- KANAN -->
+    <div class="card sidebar">
+        <h3>📍 Informasi</h3>
+        <p><b>Jumlah Kecamatan:</b> 12</p>
+        <p><b>Kabupaten:</b> Minahasa Tenggara</p>
+        <hr>
+
+        <h3>🗺️ Legenda</h3>
+        <p>🟣 Wilayah</p>
+        <p>🟢 Kantor PLN</p>
+
+        <hr>
+
+        <h3>📖 Penjelasan</h3>
+       <p>
+Peta ini menampilkan sebaran wilayah administrasi serta lokasi Kantor PLN dalam bentuk visual interaktif. 
+Wilayah ditampilkan sebagai batas area, sedangkan titik menunjukkan lokasi kantor PLN.
+
+</p>
+    </div>
+
+    <!-- PETA -->
+    <div id="map"></div>
+
+</div>
+
+<div class="footer">
+    © 2026 
+</div>
+
+</div>
+
+<script src="js/leaflet.js"></script>
+<script src="data/KABMITRA_2.js"></script>
+<script src="data/KANTORPLN_PT_50K_3.js"></script>
+
+<script>
+// INIT MAP
+var map = L.map('map').setView([1.0,124.6], 10);
+
+// BASEMAP
+L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}').addTo(map);
+
+// WILAYAH
+L.geoJSON(json_KABMITRA_2,{
+    style:{
+        color:"#6d28d9",
+        weight:1,
+        fillColor:"#c4b5fd",
+        fillOpacity:0.6
+    },
+    onEachFeature:function(f,l){
+        l.bindPopup("<b>"+f.properties.NAMOBJ+"</b>");
+    }
+}).addTo(map);
+
+// PLN
+L.geoJSON(json_KANTORPLN_PT_50K_3,{
+    pointToLayer:function(f,latlng){
+        return L.circleMarker(latlng,{
+            radius:6,
+            fillColor:"#22c55e",
+            color:"#000",
+            weight:1,
+            fillOpacity:1
+        });
+    },
+    onEachFeature:function(f,l){
+        l.bindPopup("<b>PLN:</b><br>"+f.properties.NAMOBJ);
+    }
+}).addTo(map);
+</script>
+
+</body>
+</html>
